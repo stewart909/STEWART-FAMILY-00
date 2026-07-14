@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Stewart Family e-Portal</title>
+<meta name="theme-color" content="#1B2A4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stewart Portal">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22The%20Stewart%20Family%20e-Portal%22%2C%22short_name%22%3A%22Stewart%20Portal%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F7F3EA%22%2C%22theme_color%22%3A%22%231B2A4A%22%7D">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#1B2A4A;
+  --indigo-deep:#101B30;
+  --clay:#A63D40;
+  --clay-deep:#7F2C2E;
+  --gold:#D4A24C;
+  --forest:#2F5233;
+  --paper:#F7F3EA;
+  --paper-dim:#EDE6D6;
+  --ink:#211A14;
+  --ink-soft:#5B5346;
+  --line:rgba(33,26,20,.14);
+  --radius:14px;
+  --shadow:0 10px 30px rgba(16,27,48,.14);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Work Sans',sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:'Fraunces',serif;margin:0 0 .4em;letter-spacing:-.01em;}
+p{line-height:1.55;margin:0 0 1em;color:var(--ink-soft);}
+a{color:inherit;}
+button,input,select,textarea{font-family:inherit;font-size:1rem;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+img{max-width:100%;display:block;}
+
+/* ---------- woven pattern signature ---------- */
+.weave{
+  height:14px;
+  background:repeating-linear-gradient(
+    115deg,
+    var(--clay) 0 18px,
+    var(--gold) 18px 30px,
+    var(--indigo) 30px 46px,
+    var(--forest) 46px 58px
+  );
+  background-size:220% 100%;
+  animation:weaveShift 22s linear infinite;
+}
+@keyframes weaveShift{
+  from{background-position:0 0;}
+  to{background-position:-220% 0;}
+}
+@media (prefers-reduced-motion:reduce){.weave{animation:none;}}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:var(--indigo);
+  color:#fff;
+}
+.topbar-inner{
+  max-width:1180px;margin:0 auto;padding:.85rem 1.1rem;
+  display:flex;align-items:center;gap:.9rem;
+}
+.brand{display:flex;align-items:center;gap:.65rem;flex:1;min-width:0;}
+.crest{
+  width:38px;height:38px;flex:none;border-radius:50%;
+  background:conic-gradient(from 220deg,var(--clay),var(--gold),var(--forest),var(--clay));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-weight:700;color:#fff;font-size:1rem;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);
+}
+.brand-text{min-width:0;}
+.brand-text .eyebrow{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;}
+.brand-text h1{font-size:1.05rem;color:#fff;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-actions{display:flex;gap:.5rem;flex:none;}
+.icon-btn{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;
+  border-radius:10px;padding:.5rem .7rem;cursor:pointer;font-size:.82rem;font-weight:600;
+  transition:background .15s;
+}
+.icon-btn:hover{background:rgba(255,255,255,.2);}
+
+/* ---------- nav (scrollable pill row) ---------- */
+.navwrap{background:var(--indigo-deep);}
+.nav{
+  max-width:1180px;margin:0 auto;display:flex;gap:.35rem;overflow-x:auto;
+  padding:.55rem 1.1rem;scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none;}
+.nav button{
+  flex:none;background:transparent;border:1px solid transparent;color:rgba(255,255,255,.72);
+  padding:.4rem .8rem;border-radius:999px;cursor:pointer;font-size:.82rem;font-weight:500;
+  white-space:nowrap;transition:all .15s;
+}
+.nav button:hover{color:#fff;}
+.nav button.active{background:var(--gold);color:var(--indigo-deep);font-weight:700;}
+
+/* ---------- layout ---------- */
+main{max-width:1180px;margin:0 auto;padding:1.6rem 1.1rem 4rem;}
+.view{display:none;animation:fade .35s ease;}
+.view.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.section-head{margin-bottom:1.1rem;}
+.section-head .eyebrow{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);font-weight:700;}
+.section-head h2{font-size:1.7rem;}
+
+.grid{display:grid;gap:1rem;}
+.grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
+.grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+.grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));}
+
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.1rem 1.15rem;box-shadow:var(--shadow);
+}
+.card h3{font-size:1.05rem;margin-bottom:.3rem;}
+.stat{
+  background:#fff;border-radius:var(--radius);border:1px solid var(--line);
+  padding:1rem 1.1rem;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold);}
+.stat .num{font-family:'IBM Plex Mono',monospace;font-size:1.6rem;font-weight:600;color:var(--indigo);}
+.stat .label{font-size:.78rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  background:var(--clay);color:#fff;border:none;border-radius:10px;
+  padding:.65rem 1.15rem;font-weight:600;cursor:pointer;transition:transform .12s,background .15s;
+}
+.btn:hover{background:var(--clay-deep);}
+.btn:active{transform:scale(.98);}
+.btn.gold{background:var(--gold);color:var(--indigo-deep);}
+.btn.gold:hover{background:#c18f3c;}
+.btn.forest{background:var(--forest);}
+.btn.forest:hover{background:#23401f;}
+.btn.ghost{background:transparent;border:1.5px solid var(--indigo);color:var(--indigo);}
+.btn.ghost:hover{background:var(--indigo);color:#fff;}
+.btn.block{width:100%;}
+.btn.sm{padding:.42rem .8rem;font-size:.82rem;}
+
+label{display:block;font-size:.8rem;font-weight:600;color:var(--ink-soft);margin:0 0 .3rem;}
+input,select,textarea{
+  width:100%;padding:.6rem .75rem;border:1.5px solid var(--line);border-radius:9px;
+  background:var(--paper);color:var(--ink);margin-bottom:.9rem;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold);}
+.field-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 .8rem;}
+.upload-label{
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  border:1.5px dashed var(--line);border-radius:9px;padding:.7rem;margin-bottom:.9rem;
+  cursor:pointer;color:var(--ink-soft);font-size:.85rem;background:var(--paper);
+}
+.upload-label:hover{border-color:var(--gold);}
+.upload-label input{display:none;}
+
+.badge{display:inline-block;font-size:.68rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;letter-spacing:.03em;text-transform:uppercase;}
+.badge.pending{background:#FBEAD1;color:#8A5A17;}
+.badge.approved{background:#E1EFDD;color:var(--forest);}
+.badge.rejected{background:#F4DADA;color:var(--clay-deep);}
+
+table{width:100%;border-collapse:collapse;font-size:.9rem;}
+th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);}
+
+.empty{
+  text-align:center;padding:2.6rem 1rem;color:var(--ink-soft);
+  border:1.5px dashed var(--line);border-radius:var(--radius);background:#fff;
+}
+.empty .glyph{font-size:2rem;margin-bottom:.5rem;}
+
+/* hero */
+.hero{
+  border-radius:18px;overflow:hidden;position:relative;color:#fff;
+  background:radial-gradient(circle at 15% 20%,#2b3f68,var(--indigo) 55%,var(--indigo-deep));
+  padding:2.6rem 1.6rem;margin-bottom:1.6rem;
+}
+.hero h2{font-size:clamp(1.6rem,4.5vw,2.6rem);color:#fff;max-width:20ch;}
+.hero p{color:rgba(255,255,255,.78);max-width:52ch;}
+.hero-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem;}
+.hero-tag{
+  display:inline-block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold);font-weight:700;margin-bottom:.6rem;
+}
+
+/* family tree */
+.tree{display:flex;flex-direction:column;align-items:center;padding:1.5rem 0 .5rem;}
+.tree .root{
+  background:linear-gradient(135deg,var(--indigo),var(--indigo-deep));color:#fff;
+  padding:.85rem 1.4rem;border-radius:12px;font-family:'Fraunces',serif;font-weight:700;
+  box-shadow:var(--shadow);position:relative;
+}
+.tree .trunk{width:2px;height:34px;background:var(--gold);}
+.tree .branches{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:0;position:relative;padding-top:6px;
+  border-top:2px solid var(--gold);width:100%;max-width:900px;
+}
+.tree .leaf{
+  display:flex;flex-direction:column;align-items:center;padding:0 .9rem 0;margin-top:14px;
+  position:relative;
+}
+.tree .leaf::before{content:"";position:absolute;top:-20px;left:50%;width:2px;height:20px;background:var(--gold);}
+.tree .leaf .card{padding:.7rem .9rem;min-width:140px;text-align:center;}
+.tree .leaf .card small{color:var(--ink-soft);}
+
+/* login modal */
+.overlay{
+  position:fixed;inset:0;background:rgba(16,27,48,.55);display:none;
+  align-items:center;justify-content:center;z-index:100;padding:1rem;backdrop-filter:blur(2px);
+}
+.overlay.active{display:flex;}
+.modal{
+  background:var(--paper);border-radius:16px;max-width:420px;width:100%;
+  padding:1.6rem 1.5rem;box-shadow:0 24px 60px rgba(0,0,0,.35);max-height:92vh;overflow:auto;
+}
+.modal-close{float:right;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--ink-soft);}
+.tabbar{display:flex;gap:.4rem;margin-bottom:1rem;background:var(--paper-dim);border-radius:10px;padding:.25rem;}
+.tabbar button{flex:1;background:none;border:none;padding:.5rem;border-radius:8px;cursor:pointer;font-weight:600;color:var(--ink-soft);}
+.tabbar button.active{background:#fff;color:var(--indigo);box-shadow:0 2px 6px rgba(0,0,0,.08);}
+
+footer{
+  background:var(--indigo-deep);color:rgba(255,255,255,.75);padding:2.2rem 1.1rem 3rem;
+}
+.footer-inner{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between;}
+footer h4{color:#fff;font-size:.95rem;}
+footer a{display:block;font-size:.85rem;color:rgba(255,255,255,.68);margin-bottom:.4rem;text-decoration:none;}
+footer a:hover{color:var(--gold);}
+.toast{
+  position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--indigo-deep);color:#fff;padding:.75rem 1.2rem;border-radius:10px;
+  font-size:.88rem;opacity:0;pointer-events:none;transition:all .25s;z-index:200;box-shadow:var(--shadow);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.chat-window{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);height:360px;
+  overflow-y:auto;padding:1rem;margin-bottom:.8rem;display:flex;flex-direction:column;gap:.55rem;
+}
+.chat-msg{max-width:78%;padding:.5rem .75rem;border-radius:12px;background:var(--paper-dim);font-size:.88rem;}
+.chat-msg.me{align-self:flex-end;background:var(--gold);color:var(--indigo-deep);}
+.chat-msg .who{font-size:.7rem;font-weight:700;color:var(--clay);margin-bottom:.15rem;}
+.chat-msg.me .who{color:var(--indigo-deep);}
+.chat-form{display:flex;gap:.5rem;}
+.chat-form input{margin:0;}
+
+.gallery-item{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--paper-dim);}
+.gallery-item img{width:100%;height:100%;object-fit:cover;}
+.gallery-cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;padding:.5rem .6rem .4rem;font-size:.75rem;}
+
+.pw-gate{max-width:380px;margin:3rem auto;text-align:center;}
+.member-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.7rem 0;border-bottom:1px solid var(--line);}
+.member-row:last-child{border-bottom:none;}
+.small-muted{font-size:.78rem;color:var(--ink-soft);}
+.kicker-actions{display:flex;gap:.4rem;flex-wrap:wrap;}
+
+@media (max-width:640px){
+  .brand-text h1{font-size:.92rem;}
+  .hero{padding:2rem 1.1rem;}
+}
+[data-theme="dark"]{
+  --paper:#161B22; --paper-dim:#1E2530; --ink:#EDE7DA; --ink-soft:#A7A093;
+  --line:rgba(237,231,218,.14); --indigo:#2C3F66; --indigo-deep:#0B111E;
+}
+[data-theme="dark"] body{background:var(--paper);}
+[data-theme="dark"] .card,[data-theme="dark"] .stat,[data-theme="dark"] .empty,
+[data-theme="dark"] .modal,[data-theme="dark"] .chat-window{background:var(--paper-dim);}
+[data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{background:var(--paper-dim);color:var(--ink);}
+[data-theme="dark"] .tabbar{background:#10151d;}
+[data-theme="dark"] .tabbar button.active{background:var(--paper-dim);}
+
+/* notifications */
+.notif-badge{
+  position:absolute;top:-4px;right:-4px;background:var(--clay);color:#fff;
+  font-size:.62rem;font-weight:700;border-radius:999px;min-width:16px;height:16px;
+  display:flex;align-items:center;justify-content:center;padding:0 3px;
+}
+.icon-btn{position:relative;}
+.notif-item{padding:.6rem 0;border-bottom:1px solid var(--line);font-size:.85rem;}
+.notif-item:last-child{border-bottom:none;}
+.notif-item .t{color:var(--ink-soft);font-size:.72rem;}
+#qrModal canvas,#qrModal img{margin:0 auto;}
+#previewBody img{max-height:60vh;border-radius:10px;}
+#previewBody iframe{width:100%;height:60vh;border:none;border-radius:10px;}
+.thumb-btn{background:none;border:none;padding:0;cursor:pointer;}
+.thumb-btn img{width:52px;height:52px;object-fit:cover;border-radius:8px;vertical-align:middle;}
+.row-actions{display:flex;gap:.35rem;flex-wrap:wrap;}
+.gallery-item{cursor:pointer;}
+.gallery-actions{position:absolute;top:6px;right:6px;display:flex;gap:.3rem;}
+.gallery-actions button{background:rgba(16,27,48,.65);color:#fff;border:none;border-radius:6px;padding:.2rem .4rem;font-size:.72rem;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="weave"></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="crest">SF</div>
+      <div class="brand-text">
+        <div class="eyebrow">Lofa &amp; Gbarpolu • Est. by Oldma Stewart</div>
+        <h1>The Stewart Family e-Portal</h1>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle dark/light">🌗</button>
+      <button class="icon-btn" onclick="openNotifs()" title="Notifications">🔔<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+      <button class="icon-btn" onclick="installApp()" title="Install app">📲</button>
+      <button class="icon-btn" onclick="openAuth('login')" id="loginBtnTop">Log In</button>
+      <button class="icon-btn" onclick="openAdminGate()">Admin</button>
+    </div>
+  </div>
+</header>
+<div class="navwrap">
+  <nav class="nav" id="navRow"></nav>
+</div>
+
+<main>
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="hero-tag">Welcome home</div>
+      <h2>Every branch of the Stewart family, rooted in Lofa and Gbarpolu, connected in one place.</h2>
+      <p>Find family, confirm a contribution, catch up on meetings and announcements, and keep the family tree growing — from Monrovia to wherever the family has settled abroad.</p>
+      <div class="hero-actions">
+        <button class="btn gold" onclick="openAuth('signup')">Become a Member</button>
+        <button class="btn ghost" style="border-color:rgba(255,255,255,.5);color:#fff" onclick="go('directory')">View Directory</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div class="eyebrow">Around the portal</div>
+      <h2>Everything the family needs</h2>
+    </div>
+    <div class="grid cols-4" id="homeCards"></div>
+
+    <div class="section-head" style="margin-top:2rem;">
+      <div class="eyebrow">Stay linked</div>
+      <h2>Group links</h2>
+    </div>
+    <div class="grid cols-3">
+      <div class="card">
+        <h3>WhatsApp Group</h3>
+        <p class="small-muted">Daily family conversation and quick updates.</p>
+        <a class="btn forest block" href="https://chat.whatsapp.com/DbOu5QPl5UkEt0Ux16HDG3" target="_blank" rel="noopener">Join WhatsApp</a>
+      </div>
+      <div class="card">
+        <h3>Facebook Group</h3>
+        <p class="small-muted">Photos, longer discussions, and announcements.</p>
+        <a class="btn ghost block" href="https://m.me/j/AbZ7GqiTizOcN2O7/?send_source=gc%3Acopy_invite_link_c" target="_blank" rel="noopener">Join Facebook</a>
+      </div>
+      <div class="card">
+        <h3>Share This Portal</h3>
+        <p class="small-muted">Send the e-Portal link to a family member.</p>
+        <button class="btn gold block" onclick="sharePortal()">Copy Portal Link</button>
+        <button class="btn ghost block" style="margin-top:.5rem;" onclick="openQr()">Show QR Code</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="view-dashboard">
+    <div class="section-head">
+      <div class="eyebrow">Overview</div>
+      <h2>Family Dashboard</h2>
+    </div>
+    <div class="grid cols-4" id="dashStats"></div>
+    <div class="grid cols-2" style="margin-top:1rem;">
+      <div class="card">
+        <h3>Latest Announcements</h3>
+        <div id="dashAnnouncements"></div>
+      </div>
+      <div class="card">
+        <h3>Upcoming Meetings</h3>
+        <div id="dashMeetings"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD MEMBER -->
+  <section class="view" id="view-addmember">
+    <div class="section-head"><div class="eyebrow">Family Directory</div><h2>Add a Family Member</h2></div>
+    <div class="card" style="max-width:620px;">
+      <div id="addMemberForm">
+        <label>Full Name</label>
+        <input id="mName" required>
+        <div class="field-row">
+          <div>
+            <label>Gender / Sex</label>
+            <select id="mGender"><option>Female</option><option>Male</option></select>
+          </div>
+          <div>
+            <label>County</label>
+            <input id="mCounty" placeholder="e.g. Gbarpolu" required>
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label>Phone</label>
+            <input id="mPhone" placeholder="+231...">
+          </div>
+          <div>
+            <label>Country (current residence)</label>
+            <input id="mCountryLoc" placeholder="e.g. Liberia, USA...">
+          </div>
+        </div>
+        <label>Email</label>
+        <input id="mEmail" type="email" placeholder="optional">
+        <label>Parent / Connects to (family tree)</label>
+        <select id="mParent"></select>
+        <button class="btn block" type="button" onclick="handleAddMember()">Add to Directory</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIRECTORY -->
+  <section class="view" id="view-directory">
+    <div class="section-head"><div class="eyebrow">Family Directory</div><h2>All Registered Members</h2></div>
+    <div class="grid cols-3" id="directoryGrid"></div>
+  </section>
+
+  <!-- FAMILY TREE -->
+  <section class="view" id="view-tree">
+    <div class="section-head"><div class="eyebrow">Lineage</div><h2>Family Tree</h2></div>
+    <div class="card">
+      <div class="tree" id="treeWrap"></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="view" id="view-contact">
+    <div class="section-head"><div class="eyebrow">Reach the family</div><h2>Contact Directory</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Family Administration</h3>
+        <p class="small-muted">Admin group: <strong>STEWART FAMILIES</strong></p>
+        <a class="btn forest block" href="https://www.whatsapp.com/business/" target="_blank" rel="noopener">Message Admin on WhatsApp</a>
+      </div>
+      <div class="card">
+        <h3>Member Contacts</h3>
+        <div id="contactList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION -->
+  <section class="view" id="view-location">
+    <div class="section-head"><div class="eyebrow">Where we are</div><h2>Current Location</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Set Your Current Location</h3>
+        <div id="locForm">
+          <label>Country</label>
+          <input id="locCountry" placeholder="e.g. Liberia" required>
+          <label>County / State</label>
+          <input id="locCounty" placeholder="e.g. Gbarpolu / Montserrado" required>
+          <button class="btn block" type="button" onclick="handleLocation()">Save My Location</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Where the Family Is</h3>
+        <div id="locList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEETINGS -->
+  <section class="view" id="view-meetings">
+    <div class="section-head"><div class="eyebrow">Gather together</div><h2>Meeting Scheduler</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Propose a Meeting</h3>
+        <div id="meetForm">
+          <label>Meeting Name</label>
+          <input id="meetName" required>
+          <div class="field-row">
+            <div><label>Date</label><input id="meetDate" type="date" required></div>
+            <div><label>Time</label><input id="meetTime" type="time" required></div>
+          </div>
+          <label>Venue</label>
+          <input id="meetVenue" placeholder="e.g. Monrovia">
+          <label>Description</label>
+          <textarea id="meetDesc" rows="3"></textarea>
+          <button class="btn block" type="button" onclick="handleMeeting()">Schedule Meeting</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Upcoming &amp; Past Meetings</h3>
+        <div id="meetList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPOSIT -->
+  <section class="view" id="view-deposit">
+    <div class="section-head"><div class="eyebrow">Family fund</div><h2>Deposit Center</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Payment Information</h3>
+        <p>Deposit directly by mobile money, then confirm below so the admin can verify and record it.</p>
+        <table>
+          <tr><th>Account Name</th><td class="mono">STEWART FAMILIES</td></tr>
+          <tr><th>Account Number</th><td class="mono">0889269454</td></tr>
+        </table>
+        <p class="small-muted" style="margin-top:.8rem;">Works with Orange Money and MTN Mobile Money.</p>
+      </div>
+      <div class="card">
+        <h3>Confirm Your Deposit</h3>
+        <div id="depositForm">
+          <label>Your Name</label>
+          <input id="depName" required>
+          <div class="field-row">
+            <div><label>Amount</label><input id="depAmount" type="number" min="1" required></div>
+            <div>
+              <label>Payment Method</label>
+              <select id="depMethod"><option>Orange Money</option><option>MTN Mobile Money</option><option>Bank Transfer</option></select>
+            </div>
+          </div>
+          <label>Mobile Number Used</label>
+          <input id="depPhone" placeholder="e.g. 0889269454">
+          <label>Transaction ID</label>
+          <input id="depTxn" required>
+          <div class="upload-label" onclick="document.getElementById('depScreenshot').click()">
+            <span id="depFileLabel">📎 Attach payment screenshot (optional)</span>
+            <input id="depScreenshot" type="file" accept="image/*">
+          </div>
+          <button class="btn block" type="button" onclick="handleDeposit()">Confirm Deposit</button>
+        </div>
+      </div>
+    </div>
+    <div class="section-head" style="margin-top:1.6rem;"><h2 style="font-size:1.2rem;">Your Deposit Status</h2></div>
+    <div id="depositStatusList"></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="view" id="view-reports">
+    <div class="section-head"><div class="eyebrow">Transparency</div><h2>Financial Reports</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Monthly Report — <span id="repMonthLabel" class="mono"></span></h3>
+        <table>
+          <tr><th>Income (Approved Deposits)</th><td class="mono" id="repMonthIncome">0 LD</td></tr>
+          <tr><th>Expenditure</th><td class="mono" id="repMonthExpense">0 LD</td></tr>
+          <tr><th>Balance</th><td class="mono" id="repMonthBalance">0 LD</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Yearly Report — <span id="repYearLabel" class="mono"></span></h3>
+        <table>
+          <tr><th>Total Income</th><td class="mono" id="repYearIncome">0 LD</td></tr>
+          <tr><th>Total Expenditure</th><td class="mono" id="repYearExpense">0 LD</td></tr>
+          <tr><th>Balance</th><td class="mono" id="repYearBalance">0 LD</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPENDITURE -->
+  <section class="view" id="view-expenditure">
+    <div class="section-head"><div class="eyebrow">Admin only</div><h2>Expenditure</h2></div>
+    <div class="grid cols-2">
+      <div class="card" id="expenseFormCard">
+        <h3>Record an Expense</h3>
+        <div id="expenseForm">
+          <label>Title</label>
+          <input id="expTitle" required>
+          <div class="field-row">
+            <div><label>Amount</label><input id="expAmount" type="number" min="1" required></div>
+            <div><label>Date</label><input id="expDate" type="date" required></div>
+          </div>
+          <label>Description</label>
+          <textarea id="expDesc" rows="3"></textarea>
+          <button class="btn block" type="button" onclick="handleExpense()">Save Expense</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Expense Log</h3>
+        <div id="expenseList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="view" id="view-gallery">
+    <div class="section-head"><div class="eyebrow">Memories</div><h2>Photo Gallery</h2></div>
+    <details style="margin-bottom:1rem;">
+      <summary class="btn gold sm" style="display:inline-flex;cursor:pointer;">+ Add a Photo</summary>
+      <div class="card" style="margin-top:.8rem;max-width:480px;">
+        <div id="galleryForm">
+          <div class="upload-label" onclick="document.getElementById('galFile').click()"><span id="galFileLabel">📷 Choose photo</span><input id="galFile" type="file" accept="image/*"></div>
+          <label>Caption</label>
+          <input id="galCaption" placeholder="e.g. Annual Family Meeting 2026">
+          <button class="btn block" type="button" onclick="handleGallery()">Upload Photo</button>
+        </div>
+      </div>
+    </details>
+    <div class="grid cols-4" id="galleryGrid"></div>
+  </section>
+
+  <!-- BIRTHDAYS -->
+  <section class="view" id="view-birthdays">
+    <div class="section-head"><div class="eyebrow">Celebrate together</div><h2>Birthday Area</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Add a Birthday</h3>
+        <div id="bdayForm">
+          <label>Name</label>
+          <input id="bdayName" required>
+          <label>Date of Birth</label>
+          <input id="bdayDate" type="date" required>
+          <label>County</label>
+          <input id="bdayCounty">
+          <button class="btn block" type="button" onclick="handleBirthday()">Save Birthday</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Upcoming Birthdays</h3>
+        <div id="bdayList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANNOUNCEMENTS -->
+  <section class="view" id="view-announcements">
+    <div class="section-head"><div class="eyebrow">Family news</div><h2>Announcements</h2></div>
+    <details style="margin-bottom:1rem;" id="annComposer">
+      <summary class="btn gold sm" style="display:inline-flex;cursor:pointer;">+ Post Announcement (Admin)</summary>
+      <div class="card" style="margin-top:.8rem;max-width:520px;">
+        <div id="annForm">
+          <label>Title</label>
+          <input id="annTitle" required>
+          <label>Message</label>
+          <textarea id="annMsg" rows="3" required></textarea>
+          <button class="btn block" type="button" onclick="handleAnnouncement()">Post</button>
+        </div>
+      </div>
+    </details>
+    <div id="annList"></div>
+  </section>
+
+  <!-- DOCUMENTS -->
+  <section class="view" id="view-documents">
+    <div class="section-head"><div class="eyebrow">Records</div><h2>Documents Center</h2></div>
+    <details style="margin-bottom:1rem;" id="docComposer">
+      <summary class="btn gold sm" style="display:inline-flex;cursor:pointer;">+ Upload Document (Admin)</summary>
+      <div class="card" style="margin-top:.8rem;max-width:520px;">
+        <div id="docForm">
+          <div class="upload-label" onclick="document.getElementById('docFile').click()"><span id="docFileLabel">📄 Choose file (PDF, DOCX, XLSX, JPG...)</span><input id="docFile" type="file"></div>
+          <label>Folder</label>
+          <select id="docFolder">
+            <option>Family Constitution</option>
+            <option>Meeting Minutes</option>
+            <option>Financial Reports</option>
+            <option>Certificates</option>
+            <option>Family History</option>
+            <option>Letters</option>
+          </select>
+          <button class="btn block" type="button" onclick="handleDocument()">Upload</button>
+        </div>
+      </div>
+    </details>
+    <div id="docList"></div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="view" id="view-chat">
+    <div class="section-head"><div class="eyebrow">Right now</div><h2>Live Family Chat</h2></div>
+    <div class="card">
+      <div class="chat-window" id="chatWindow"></div>
+      <div class="chat-form" id="chatForm">
+        <input id="chatInput" placeholder="Type a message..." autocomplete="off">
+        <button class="btn" type="button" onclick="handleChat()">Send</button>
+      </div>
+      <p class="small-muted" style="margin-top:.6rem;">This chat is stored on this device. Log in to chat under your own name.</p>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD / GET THE APP -->
+  <section class="view" id="view-download">
+    <div class="section-head"><div class="eyebrow">Take it with you</div><h2>Get the App</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>📲 Install on Your Phone or Computer</h3>
+        <p>Add the portal to your home screen so it opens like a regular app, with its own icon — no browser bar.</p>
+        <button class="btn gold block" onclick="installApp()">Install App</button>
+      </div>
+      <div class="card">
+        <h3>📷 Scan to Open</h3>
+        <p>Point a phone camera at this code to open the portal on that device.</p>
+        <button class="btn ghost block" onclick="openQr()">Show QR Code</button>
+      </div>
+      <div class="card">
+        <h3>💾 Save a Copy of the Portal</h3>
+        <p>Download this app as a file you can send to family members over WhatsApp — they can open it directly in any browser.</p>
+        <button class="btn forest block" onclick="downloadAppFile()">Download Portal File</button>
+      </div>
+      <div class="card">
+        <h3>🔗 Copy the Link</h3>
+        <p>Share the web address directly instead.</p>
+        <button class="btn ghost block" onclick="sharePortal()">Copy Portal Link</button>
+      </div>
+    </div>
+    <div class="section-head" style="margin-top:1.6rem;"><h2 style="font-size:1.2rem;">Step-by-Step</h2></div>
+    <div class="grid cols-3">
+      <div class="card">
+        <h3>iPhone &amp; iPad</h3>
+        <p class="small-muted">1. Open the portal in Safari<br>2. Tap the Share icon<br>3. Tap "Add to Home Screen"</p>
+      </div>
+      <div class="card">
+        <h3>Android</h3>
+        <p class="small-muted">1. Open the portal in Chrome<br>2. Tap the ⋮ menu<br>3. Tap "Install app" or "Add to Home screen"</p>
+      </div>
+      <div class="card">
+        <h3>Windows &amp; macOS</h3>
+        <p class="small-muted">1. Open the portal in Chrome or Edge<br>2. Click the install icon in the address bar<br>3. Or use the ⋮ menu → "Install..."</p>
+      </div>
+    </div>
+    <p class="small-muted" style="margin-top:1rem;">Note: the Install and address-bar options above need the portal to be hosted online (see the Firebase starter kit). Opened as a local file, "Download Portal File" and "Show QR Code" are the two that work everywhere.</p>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="view" id="view-admin">
+    <div id="adminGateWrap" class="pw-gate">
+      <h2>Administrator Access</h2>
+      <p>Enter the administrator password to manage member approvals, deposits, and portal content.</p>
+      <div id="adminGateForm">
+        <input id="adminPassInput" type="password" placeholder="Administrator password" required>
+        <button class="btn block" type="button" onclick="handleAdminGate()">Enter Admin Dashboard</button>
+      </div>
+      <p class="small-muted">Admin: STEWART FAMILIES · Only the administrator can approve members and deposits.</p>
+    </div>
+    <div id="adminPanel" style="display:none;">
+      <div class="section-head"><div class="eyebrow">Administrator</div><h2>Admin Dashboard</h2></div>
+      <div class="grid cols-4" id="adminStats"></div>
+      <div class="grid cols-2" style="margin-top:1.2rem;">
+        <div class="card">
+          <h3>Pending Member Approvals</h3>
+          <div id="adminPendingMembers"></div>
+        </div>
+        <div class="card">
+          <h3>Pending Deposits</h3>
+          <div id="adminPendingDeposits"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h3>All Members</h3>
+        <div id="adminAllMembers"></div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h3>All Deposits</h3>
+        <div id="adminAllDeposits"></div>
+      </div>
+      <button class="btn ghost sm" style="margin-top:1rem;" onclick="adminLogout()">Log Out of Admin</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h4>The Stewart Family e-Portal</h4>
+      <p style="color:rgba(255,255,255,.6);max-width:32ch;">Connecting the descendants of Oldma Stewart across Lofa, Gbarpolu, and the diaspora.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href="#" onclick="go('directory');return false;">Family Directory</a>
+      <a href="#" onclick="go('tree');return false;">Family Tree</a>
+      <a href="#" onclick="go('deposit');return false;">Deposit Center</a>
+      <a href="#" onclick="go('reports');return false;">Financial Reports</a>
+      <a href="#" onclick="go('download');return false;">Get the App</a>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <a href="https://chat.whatsapp.com/DbOu5QPl5UkEt0Ux16HDG3" target="_blank" rel="noopener">WhatsApp Group</a>
+      <a href="https://m.me/j/AbZ7GqiTizOcN2O7/?send_source=gc%3Acopy_invite_link_c" target="_blank" rel="noopener">Facebook Group</a>
+      <a href="https://www.whatsapp.com/business/" target="_blank" rel="noopener">Admin WhatsApp</a>
+    </div>
+  </div>
+  <div class="footer-inner" style="margin-top:1.6rem;border-top:1px solid rgba(255,255,255,.12);padding-top:1rem;">
+    <p style="color:rgba(255,255,255,.45);font-size:.78rem;">© 2026 Stewart Family e-Portal.</p>
+  </div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="authOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuth()">✕</button>
+    <div class="tabbar">
+      <button id="tabLogin" class="active" onclick="switchAuthTab('login')">Log In</button>
+      <button id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <div id="loginPane">
+      <h2 style="font-size:1.2rem;">Member Login</h2>
+      <div id="loginForm">
+        <label>Email</label>
+        <input id="loginEmail" type="email" required>
+        <label>Password</label>
+        <input id="loginPassword" type="password" required>
+        <button class="btn block" type="button" onclick="handleLogin()">Log In</button>
+      </div>
+      <p class="small-muted" style="margin-top:.6rem;">New here? <a href="#" onclick="switchAuthTab('signup');return false;" style="color:var(--clay);font-weight:600;">Register instead</a></p>
+    </div>
+    <div id="signupPane" style="display:none;">
+      <h2 style="font-size:1.2rem;">Create Your Account</h2>
+      <div id="signupForm">
+        <label>Full Name</label>
+        <input id="suName" required>
+        <div class="field-row">
+          <div><label>Gender / Sex</label><select id="suGender"><option>Female</option><option>Male</option></select></div>
+          <div><label>County</label><input id="suCounty" required></div>
+        </div>
+        <label>Email</label>
+        <input id="suEmail" type="email" required>
+        <label>Password</label>
+        <input id="suPassword" type="password" required minlength="4">
+        <button class="btn block" type="button" onclick="handleSignup()">Create Account</button>
+      </div>
+      <p class="small-muted" style="margin-top:.6rem;">Your registration is reviewed by the administrator before full access is granted.</p>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="overlay" id="notifOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeNotifs()">✕</button>
+    <h2 style="font-size:1.15rem;">Notifications</h2>
+    <div id="notifList"></div>
+    <button class="btn ghost sm block" style="margin-top:.8rem;" onclick="clearNotifs()">Mark all as read</button>
+  </div>
+</div>
+
+<!-- QR SHARE -->
+<div class="overlay" id="qrOverlay">
+  <div class="modal" style="text-align:center;">
+    <button class="modal-close" onclick="closeQr()">✕</button>
+    <h2 style="font-size:1.15rem;">Scan to Open the Portal</h2>
+    <div id="qrModal" style="margin:1rem 0;"></div>
+    <p class="small-muted">Point a phone camera at this code.</p>
+  </div>
+</div>
+
+<!-- INSTALL INSTRUCTIONS -->
+<div class="overlay" id="installOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeInstall()">✕</button>
+    <h2 style="font-size:1.15rem;">Install as an App</h2>
+    <p><strong>iPhone / iPad:</strong> tap the Share icon in Safari, then "Add to Home Screen".</p>
+    <p><strong>Android (Chrome):</strong> tap the ⋮ menu, then "Install app" or "Add to Home screen".</p>
+    <p><strong>Windows / macOS:</strong> in Chrome or Edge, click the install icon in the address bar, or the ⋮ menu → "Install Stewart Family e-Portal".</p>
+    <p class="small-muted">This works once the portal is hosted online (see the Firebase starter kit) — installing directly from a locally opened file isn't supported by browsers.</p>
+  </div>
+</div>
+
+<!-- MEMBER EDIT -->
+<div class="overlay" id="editMemberOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeEditMember()">✕</button>
+    <h2 style="font-size:1.15rem;">Edit Member</h2>
+    <input type="hidden" id="editMemberId">
+    <label>Full Name</label>
+    <input id="editMemberName">
+    <div class="field-row">
+      <div><label>Gender / Sex</label><select id="editMemberGender"><option>Female</option><option>Male</option></select></div>
+      <div><label>County</label><input id="editMemberCounty"></div>
+    </div>
+    <label>Phone</label>
+    <input id="editMemberPhone">
+    <button class="btn block" onclick="saveMemberEdit()">Save Changes</button>
+  </div>
+</div>
+
+<!-- GENERIC EDIT (meetings, expenses, announcements, birthdays, documents, deposits) -->
+<div class="overlay" id="genericEditOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeGenericEdit()">✕</button>
+    <h2 style="font-size:1.15rem;" id="genericEditTitle">Edit</h2>
+    <input type="hidden" id="genericEditType">
+    <input type="hidden" id="genericEditId">
+    <div id="genericEditFields"></div>
+    <button class="btn block" onclick="saveGenericEdit()">Save Changes</button>
+  </div>
+</div>
+
+<!-- PREVIEW (photos, documents, deposit screenshots) -->
+<div class="overlay" id="previewOverlay">
+  <div class="modal" style="text-align:center;max-width:560px;">
+    <button class="modal-close" onclick="closePreview()">✕</button>
+    <h2 style="font-size:1.15rem;" id="previewTitle">Preview</h2>
+    <div id="previewBody" style="margin:.8rem 0;"></div>
+    <a id="previewDownload" class="btn ghost sm" download>Download</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ STORAGE HELPERS ============ */
+const KEY='sfportal_v1';
+function load(){
+  try{return JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){return seed();}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}
+  catch(e){console.warn('Could not save locally (storage may be blocked in this browser):',e);}
+}
+function seed(){
+  return {
+    members:[
+      {id:'m1',name:'Oldma Stewart',gender:'Female',county:'Lofa County',country:'Liberia',phone:'',email:'',parent:null,approved:true,root:true},
+      {id:'m2',name:'Thomas Stewart',gender:'Male',county:'Gbarpolu County',country:'Liberia',phone:'',email:'',parent:'m1',approved:true},
+      {id:'m3',name:'Mary Stewart',gender:'Female',county:'Gbarpolu County',country:'Liberia',phone:'',email:'',parent:'m1',approved:true},
+      {id:'m4',name:'Kruba Stewart',gender:'Female',county:'Gbarpolu County',country:'Liberia',phone:'',email:'',parent:'m1',approved:true},
+      {id:'m5',name:'Sumo Stewart',gender:'Male',county:'Gbarpolu County',country:'Liberia',phone:'',email:'',parent:'m1',approved:true},
+      {id:'m6',name:'Kpannah Stewart',gender:'Female',county:'Gbarpolu County',country:'Liberia',phone:'',email:'',parent:'m1',approved:true},
+      {id:'m7',name:'John Stewart',gender:'Male',county:'Gbarpolu County',country:'Liberia',phone:'',email:'',parent:'m1',approved:true},
+    ],
+    deposits:[],expenses:[],meetings:[],announcements:[],gallery:[],birthdays:[],documents:[],chat:[],locations:[],
+    notifications:[],
+    currentUser:null, adminOn:false
+  };
+}
+let state=load();
+if(!state.notifications)state.notifications=[];
+if(document.documentElement.getAttribute('data-theme')===null && localStorage.getItem('sfportal_theme')==='dark'){
+  document.documentElement.setAttribute('data-theme','dark');
+}
+function notify(msg){
+  state.notifications.unshift({id:'n'+Date.now()+Math.random().toString(36).slice(2,6),msg,t:new Date().toLocaleString(),read:false});
+  save();renderNotifBadge();
+}
+
+/* ============ NAV ============ */
+const NAV=[
+  ['home','Home'],['dashboard','Dashboard'],['addmember','Add Member'],['directory','Directory'],
+  ['tree','Family Tree'],['contact','Contact'],['location','Location'],['meetings','Meetings'],
+  ['deposit','Deposit'],['reports','Reports'],['expenditure','Expenditure'],['gallery','Gallery'],
+  ['birthdays','Birthdays'],['announcements','Announcements'],['documents','Documents'],['chat','Live Chat'],
+  ['download','Get the App'],['admin','Admin']
+];
+const navRow=document.getElementById('navRow');
+NAV.forEach(([id,label])=>{
+  const b=document.createElement('button');
+  b.textContent=label;b.dataset.view=id;
+  b.onclick=()=>go(id);
+  navRow.appendChild(b);
+});
+function go(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('#navRow button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+  renderAll();
+}
+
+/* ============ TOAST ============ */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function clearFields(ids){
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    if(el.tagName==='SELECT'){el.selectedIndex=0;}
+    else{el.value='';}
+  });
+}
+function requireFields(pairs){
+  for(const [id,label] of pairs){
+    const el=document.getElementById(id);
+    if(!el || !el.value || !el.value.trim()){
+      toast('Please fill in: '+label);
+      if(el)el.focus();
+      return false;
+    }
+  }
+  return true;
+}
+
+
+/* ============ AUTH ============ */
+function openAuth(tab){document.getElementById('authOverlay').classList.add('active');switchAuthTab(tab);}
+function closeAuth(){document.getElementById('authOverlay').classList.remove('active');}
+function switchAuthTab(tab){
+  document.getElementById('loginPane').style.display=tab==='login'?'block':'none';
+  document.getElementById('signupPane').style.display=tab==='signup'?'block':'none';
+  document.getElementById('tabLogin').classList.toggle('active',tab==='login');
+  document.getElementById('tabSignup').classList.toggle('active',tab==='signup');
+}
+function handleLogin(){  if(!requireFields([['loginEmail','Email'],['loginPassword','Password']]))return;
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('loginPassword').value;
+  const m=state.members.find(x=>(x.email||'').toLowerCase()===email && x.password===pass);
+  if(!m){toast('No matching account, or awaiting approval.');return;}
+  if(!m.approved){toast('Your account is pending administrator approval.');return;}
+  state.currentUser=m.id;save();
+  document.getElementById('loginBtnTop').textContent='Hi, '+m.name.split(' ')[0];
+  closeAuth();toast('Welcome back, '+m.name+'.');renderAll();
+}
+function handleSignup(){  if(!requireFields([['suName','Full Name'],['suCounty','County'],['suEmail','Email'],['suPassword','Password']]))return;
+  const m={
+    id:'m'+Date.now(),
+    name:document.getElementById('suName').value.trim(),
+    gender:document.getElementById('suGender').value,
+    county:document.getElementById('suCounty').value.trim(),
+    country:'Liberia',
+    email:document.getElementById('suEmail').value.trim(),
+    password:document.getElementById('suPassword').value,
+    phone:'',parent:'m1',approved:false
+  };
+  state.members.push(m);save();
+  notify('👤 New member registered: '+m.name);
+  closeAuth();toast('Registration submitted. Awaiting administrator approval.');
+  clearFields(['suName','suCounty','suEmail','suPassword']);document.getElementById('suGender').selectedIndex=0;renderAll();
+}
+
+/* ============ ADD MEMBER (directory form) ============ */
+function fillParentSelect(){
+  const sel=document.getElementById('mParent');
+  sel.innerHTML='';
+  state.members.forEach(m=>{
+    const o=document.createElement('option');o.value=m.id;o.textContent=m.name;sel.appendChild(o);
+  });
+}
+function handleAddMember(){  if(!requireFields([['mName','Full Name'],['mCounty','County']]))return;
+  const m={
+    id:'m'+Date.now(),
+    name:document.getElementById('mName').value.trim(),
+    gender:document.getElementById('mGender').value,
+    county:document.getElementById('mCounty').value.trim(),
+    country:document.getElementById('mCountryLoc').value.trim()||'Liberia',
+    phone:document.getElementById('mPhone').value.trim(),
+    email:document.getElementById('mEmail').value.trim(),
+    parent:document.getElementById('mParent').value,
+    approved:true
+  };
+  state.members.push(m);save();
+  toast(m.name+' added to the directory.');
+  clearFields(['mName','mCounty','mCountryLoc','mPhone','mEmail']);document.getElementById('mGender').selectedIndex=0;renderAll();
+}
+
+/* ============ DIRECTORY / TREE / CONTACT / LOCATION ============ */
+function renderDirectory(){
+  const grid=document.getElementById('directoryGrid');
+  const approved=state.members.filter(m=>m.approved);
+  grid.innerHTML=approved.map(m=>`
+    <div class="card">
+      <h3>${m.name}</h3>
+      <p class="small-muted">${m.gender} · ${m.county}${m.country?' · '+m.country:''}</p>
+      ${m.phone?`<p class="small-muted mono">${m.phone}</p>`:''}
+    </div>`).join('') || '<div class="empty">No members yet.</div>';
+}
+function renderTree(){
+  const wrap=document.getElementById('treeWrap');
+  const root=state.members.find(m=>m.root) || state.members[0];
+  const children=state.members.filter(m=>m.parent===root.id && m.approved!==false);
+  wrap.innerHTML=`
+    <div class="root">${root.name}<div class="small-muted" style="color:rgba(255,255,255,.75);font-weight:400;">${root.county}</div></div>
+    <div class="trunk"></div>
+    <div class="branches">
+      ${children.map(c=>`
+        <div class="leaf">
+          <div class="card"><strong>${c.name}</strong><br><small>${c.gender} · ${c.county}</small></div>
+        </div>`).join('')}
+    </div>`;
+}
+function renderContact(){
+  const list=document.getElementById('contactList');
+  const approved=state.members.filter(m=>m.approved);
+  list.innerHTML=approved.map(m=>`
+    <div class="member-row"><span>${m.name}</span><span class="small-muted mono">${m.phone||m.email||'—'}</span></div>
+  `).join('') || '<p class="small-muted">No contacts yet.</p>';
+}
+function handleLocation(){  if(!requireFields([['locCountry','Country'],['locCounty','County']]))return;
+  state.locations.unshift({
+    id:'l'+Date.now(),
+    name:state.currentUser?state.members.find(m=>m.id===state.currentUser).name:'Guest',
+    country:document.getElementById('locCountry').value.trim(),
+    county:document.getElementById('locCounty').value.trim()
+  });
+  save();toast('Location saved.');clearFields(['locCountry','locCounty']);renderAll();
+}
+function renderLocations(){
+  const list=document.getElementById('locList');
+  list.innerHTML=state.locations.map(l=>`
+    <div class="member-row"><span>${l.name}<br><small class="small-muted">${l.county}, ${l.country}</small></span>
+    ${state.adminOn?`<button class="btn ghost sm" onclick="deleteLocation('${l.id}')">Delete</button>`:''}</div>
+  `).join('') || '<p class="small-muted">No locations shared yet.</p>';
+}
+function deleteLocation(id){
+  if(!requireAdmin())return;
+  state.locations=state.locations.filter(x=>x.id!==id);save();toast('Location entry removed.');renderAll();
+}
+
+/* ============ MEETINGS ============ */
+function handleMeeting(){  if(!requireFields([['meetName','Meeting Name'],['meetDate','Date'],['meetTime','Time']]))return;
+  state.meetings.push({
+    id:'mt'+Date.now(),
+    name:document.getElementById('meetName').value.trim(),
+    date:document.getElementById('meetDate').value,
+    time:document.getElementById('meetTime').value,
+    venue:document.getElementById('meetVenue').value.trim(),
+    desc:document.getElementById('meetDesc').value.trim()
+  });
+  save();notify('🗓️ Meeting scheduled: '+document.getElementById('meetName').value.trim());toast('Meeting scheduled.');clearFields(['meetName','meetDate','meetTime','meetVenue','meetDesc']);renderAll();
+}
+function renderMeetings(){
+  const list=document.getElementById('meetList');
+  const sorted=[...state.meetings].sort((a,b)=>a.date.localeCompare(b.date));
+  list.innerHTML=sorted.map(m=>`
+    <div class="card" style="margin-bottom:.6rem;">
+      <h3>${m.name}</h3>
+      <p class="small-muted mono">${m.date} · ${m.time} · ${m.venue||'TBD'}</p>
+      ${m.desc?`<p class="small-muted">${m.desc}</p>`:''}
+      ${state.adminOn?`<div class="row-actions"><button class="btn ghost sm" onclick="openGenericEdit('meeting','${m.id}')">Edit</button><button class="btn ghost sm" onclick="deleteGeneric('meeting','${m.id}')">Delete</button></div>`:''}
+    </div>`).join('') || '<div class="empty">No meetings scheduled yet.</div>';
+  // dashboard preview
+  document.getElementById('dashMeetings').innerHTML = sorted.slice(0,3).map(m=>
+    `<div class="member-row"><span>${m.name}</span><span class="small-muted mono">${m.date}</span></div>`
+  ).join('') || '<p class="small-muted">Nothing scheduled.</p>';
+}
+
+/* ============ DEPOSITS ============ */
+document.getElementById('depScreenshot').addEventListener('change',function(){
+  document.getElementById('depFileLabel').textContent = this.files[0]? '✅ '+this.files[0].name : '📎 Attach payment screenshot (optional)';
+});
+function handleDeposit(){  if(!requireFields([['depName','Your Name'],['depAmount','Amount'],['depTxn','Transaction ID']]))return;
+  const depName=document.getElementById('depName').value.trim();
+  const depAmount=document.getElementById('depAmount').value;
+  const record={
+    id:'d'+Date.now(),
+    name:depName,
+    amount:Number(depAmount),
+    method:document.getElementById('depMethod').value,
+    phone:document.getElementById('depPhone').value.trim(),
+    txn:document.getElementById('depTxn').value.trim(),
+    date:new Date().toISOString().slice(0,10),
+    status:'Pending',
+    proof:null,proofMime:null
+  };
+  const file=document.getElementById('depScreenshot').files[0];
+  if(file&&file.size>3*1024*1024){toast('That screenshot is too large (max 3MB) — try a smaller image.');return;}
+  function finish(){
+    state.deposits.unshift(record);
+    save();notify('💳 Deposit submitted: '+depName+' — '+depAmount+' LD');toast('Deposit submitted for admin approval.');
+    clearFields(['depName','depAmount','depPhone','depTxn','depScreenshot']);
+    document.getElementById('depFileLabel').textContent='📎 Attach payment screenshot (optional)';
+    renderAll();
+  }
+  if(file){
+    const reader=new FileReader();
+    reader.onload=ev=>{record.proof=ev.target.result;record.proofMime=file.type;finish();};
+    reader.readAsDataURL(file);
+  }else{
+    finish();
+  }
+}
+function renderDeposits(){
+  const list=document.getElementById('depositStatusList');
+  list.innerHTML = state.deposits.length ? `<table><tr><th>Name</th><th>Amount</th><th>Txn ID</th><th>Date</th><th>Status</th><th>Proof</th></tr>` +
+    state.deposits.map(d=>`<tr><td>${d.name}</td><td class="mono">${d.amount} LD</td><td class="mono">${d.txn}</td><td>${d.date}</td><td><span class="badge ${d.status.toLowerCase()}">${d.status}</span></td>
+      <td>${d.proof?`<button class="btn ghost sm" onclick="previewDepositProof('${d.id}')">View</button>`:'—'}</td></tr>`).join('') + `</table>`
+    : '<div class="empty">No deposits submitted yet.</div>';
+}
+
+/* ============ EXPENSES / REPORTS ============ */
+function handleExpense(){  if(!requireFields([['expTitle','Title'],['expAmount','Amount'],['expDate','Date']]))return;
+  state.expenses.unshift({
+    id:'ex'+Date.now(),
+    title:document.getElementById('expTitle').value.trim(),
+    amount:Number(document.getElementById('expAmount').value),
+    date:document.getElementById('expDate').value,
+    desc:document.getElementById('expDesc').value.trim()
+  });
+  save();toast('Expense recorded.');clearFields(['expTitle','expAmount','expDesc']);document.getElementById('expDate').value=new Date().toISOString().slice(0,10);renderAll();
+}
+function renderExpenses(){
+  const list=document.getElementById('expenseList');
+  list.innerHTML = state.expenses.length ? state.expenses.map(x=>`
+    <div class="member-row"><span>${x.title}<br><small class="small-muted">${x.date}</small></span>
+    <span style="display:flex;align-items:center;gap:.5rem;"><span class="mono">${x.amount} LD</span>
+    ${state.adminOn?`<span class="row-actions"><button class="btn ghost sm" onclick="openGenericEdit('expense','${x.id}')">Edit</button><button class="btn ghost sm" onclick="deleteGeneric('expense','${x.id}')">Delete</button></span>`:''}</span></div>
+  `).join('') : '<div class="empty">No expenses recorded yet.</div>';
+  document.getElementById('expenseFormCard').style.display = state.adminOn ? 'block' : 'none';
+}
+function renderReports(){
+  const now=new Date();
+  const mLabel=now.toLocaleString('default',{month:'long',year:'numeric'});
+  const yLabel=String(now.getFullYear());
+  document.getElementById('repMonthLabel').textContent=mLabel;
+  document.getElementById('repYearLabel').textContent=yLabel;
+  const approvedDeposits=state.deposits.filter(d=>d.status==='Approved');
+  const inMonth=x=> x.date && x.date.slice(0,7)===now.toISOString().slice(0,7);
+  const inYear=x=> x.date && x.date.slice(0,4)===yLabel;
+  const mIncome=approvedDeposits.filter(inMonth).reduce((s,d)=>s+d.amount,0);
+  const yIncome=approvedDeposits.filter(inYear).reduce((s,d)=>s+d.amount,0);
+  const mExpense=state.expenses.filter(inMonth).reduce((s,x)=>s+x.amount,0);
+  const yExpense=state.expenses.filter(inYear).reduce((s,x)=>s+x.amount,0);
+  document.getElementById('repMonthIncome').textContent=mIncome+' LD';
+  document.getElementById('repMonthExpense').textContent=mExpense+' LD';
+  document.getElementById('repMonthBalance').textContent=(mIncome-mExpense)+' LD';
+  document.getElementById('repYearIncome').textContent=yIncome+' LD';
+  document.getElementById('repYearExpense').textContent=yExpense+' LD';
+  document.getElementById('repYearBalance').textContent=(yIncome-yExpense)+' LD';
+}
+
+/* ============ GALLERY ============ */
+document.getElementById('galFile').addEventListener('change',function(){
+  document.getElementById('galFileLabel').textContent = this.files[0]? '✅ '+this.files[0].name : '📷 Choose photo';
+});
+function handleGallery(){  const file=document.getElementById('galFile').files[0];
+  const caption=document.getElementById('galCaption').value.trim();
+  if(!file){toast('Please choose a photo first.');return;}
+  if(file.size>3*1024*1024){toast('That photo is too large to store on this device (max 3MB).');return;}
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    state.gallery.unshift({id:'g'+Date.now(),src:ev.target.result,caption});
+    save();toast('Photo added to gallery.');renderAll();
+  };
+  reader.readAsDataURL(file);
+  clearFields(['galFile','galCaption']);document.getElementById('galFileLabel').textContent='📷 Choose photo';
+}
+function renderGallery(){
+  const grid=document.getElementById('galleryGrid');
+  grid.innerHTML = state.gallery.length ? state.gallery.map(g=>`
+    <div class="gallery-item">
+      <img src="${g.src}" alt="${g.caption}" onclick="previewGalleryPhoto('${g.id}')">
+      <div class="gallery-cap">${g.caption||''}</div>
+      ${state.adminOn?`<div class="gallery-actions"><button onclick="editGalleryCaption('${g.id}')">Edit</button><button onclick="deleteGalleryPhoto('${g.id}')">Delete</button></div>`:''}
+    </div>
+  `).join('') : '<div class="empty"><div class="glyph">🖼️</div>The gallery is empty. Be the first to add a family photo.</div>';
+}
+
+/* ============ BIRTHDAYS ============ */
+function handleBirthday(){  if(!requireFields([['bdayName','Name'],['bdayDate','Date of Birth']]))return;
+  state.birthdays.push({
+    id:'b'+Date.now(),
+    name:document.getElementById('bdayName').value.trim(),
+    dob:document.getElementById('bdayDate').value,
+    county:document.getElementById('bdayCounty').value.trim()
+  });
+  save();toast('Birthday saved.');clearFields(['bdayName','bdayDate','bdayCounty']);renderAll();
+}
+function renderBirthdays(){
+  const list=document.getElementById('bdayList');
+  const withNextDate=state.birthdays.map(b=>{
+    const d=new Date(b.dob);
+    const next=new Date(new Date().getFullYear(),d.getMonth(),d.getDate());
+    if(next<new Date())next.setFullYear(next.getFullYear()+1);
+    return {...b,next};
+  }).sort((a,b)=>a.next-b.next);
+  list.innerHTML=withNextDate.length ? withNextDate.map(b=>`
+    <div class="member-row"><span>${b.name}<br><small class="small-muted">${b.county||''}</small></span>
+    <span style="display:flex;align-items:center;gap:.5rem;"><span class="mono small-muted">${b.next.toDateString().slice(4,10)}</span>
+    ${state.adminOn?`<span class="row-actions"><button class="btn ghost sm" onclick="openGenericEdit('birthday','${b.id}')">Edit</button><button class="btn ghost sm" onclick="deleteGeneric('birthday','${b.id}')">Delete</button></span>`:''}</span></div>
+  `).join('') : '<div class="empty"><div class="glyph">🎂</div>No birthdays added yet.</div>';
+}
+
+/* ============ ANNOUNCEMENTS ============ */
+function handleAnnouncement(){  if(!state.adminOn){toast('Only the administrator can post announcements.');return;}
+  if(!requireFields([['annTitle','Title'],['annMsg','Message']]))return;
+  state.announcements.unshift({
+    id:'a'+Date.now(),title:document.getElementById('annTitle').value.trim(),
+    msg:document.getElementById('annMsg').value.trim(),date:new Date().toDateString()
+  });
+  save();notify('📣 New announcement: '+document.getElementById('annTitle').value.trim());toast('Announcement posted.');clearFields(['annTitle','annMsg']);renderAll();
+}
+function renderAnnouncements(){
+  const list=document.getElementById('annList');
+  list.innerHTML=state.announcements.length? state.announcements.map(a=>`
+    <div class="card" style="margin-bottom:.6rem;"><h3>${a.title}</h3><p>${a.msg}</p><p class="small-muted mono">${a.date}</p>
+    ${state.adminOn?`<div class="row-actions"><button class="btn ghost sm" onclick="openGenericEdit('announcement','${a.id}')">Edit</button><button class="btn ghost sm" onclick="deleteGeneric('announcement','${a.id}')">Delete</button></div>`:''}</div>
+  `).join('') : '<div class="empty"><div class="glyph">📣</div>No announcements yet.</div>';
+  document.getElementById('dashAnnouncements').innerHTML = state.announcements.slice(0,3).map(a=>
+    `<div class="member-row"><span>${a.title}</span><span class="small-muted">${a.date}</span></div>`
+  ).join('') || '<p class="small-muted">Nothing posted yet.</p>';
+  document.getElementById('annComposer').style.display = state.adminOn ? 'block' : 'none';
+}
+
+/* ============ DOCUMENTS ============ */
+document.getElementById('docFile').addEventListener('change',function(){
+  document.getElementById('docFileLabel').textContent = this.files[0]? '✅ '+this.files[0].name : '📄 Choose file (PDF, DOCX, XLSX, JPG...)';
+});
+function handleDocument(){  if(!state.adminOn){toast('Only the administrator can upload documents.');return;}
+  const file=document.getElementById('docFile').files[0];
+  if(!file){toast('Please choose a file first.');return;}
+  if(file.size>3*1024*1024){toast('That file is too large to store on this device (max 3MB). Try a smaller file, or use the Firebase-hosted version for larger uploads.');return;}
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    state.documents.unshift({id:'doc'+Date.now(),name:file.name,folder:document.getElementById('docFolder').value,size:(file.size/1024).toFixed(1)+' KB',date:new Date().toDateString(),data:ev.target.result,mime:file.type});
+    save();notify('📁 New document uploaded: '+file.name);toast('Document uploaded.');clearFields(['docFile']);
+    document.getElementById('docFileLabel').textContent='📄 Choose file (PDF, DOCX, XLSX, JPG...)';
+    renderAll();
+  };
+  reader.readAsDataURL(file);
+}
+function renderDocuments(){
+  const list=document.getElementById('docList');
+  list.innerHTML = state.documents.length ? `<table><tr><th>File</th><th>Folder</th><th>Size</th><th>Date</th><th>Actions</th></tr>` +
+    state.documents.map(d=>`<tr><td>${d.name}</td><td>${d.folder}</td><td class="mono">${d.size}</td><td>${d.date}</td>
+      <td><div class="row-actions">
+        <button class="btn ghost sm" onclick="previewDocument('${d.id}')">Preview</button>
+        ${state.adminOn?`<button class="btn ghost sm" onclick="openGenericEdit('document','${d.id}')">Edit</button><button class="btn ghost sm" onclick="deleteGeneric('document','${d.id}')">Delete</button>`:''}
+      </div></td></tr>`).join('') + `</table>`
+    : '<div class="empty"><div class="glyph">📁</div>No documents uploaded yet.</div>';
+  document.getElementById('docComposer').style.display = state.adminOn ? 'block' : 'none';
+}
+
+/* ============ CHAT ============ */
+function handleChat(){  const input=document.getElementById('chatInput');
+  if(!input.value.trim())return;
+  const who = state.currentUser ? state.members.find(m=>m.id===state.currentUser).name : 'Guest';
+  state.chat.push({who,msg:input.value.trim(),mine:true,t:Date.now()});
+  save();input.value='';renderChat();
+}
+function renderChat(){
+  const win=document.getElementById('chatWindow');
+  win.innerHTML=state.chat.map(c=>`
+    <div class="chat-msg ${c.mine?'me':''}"><div class="who">${c.who}</div>${c.msg}</div>
+  `).join('') || '<p class="small-muted">No messages yet — say hello to the family.</p>';
+  win.scrollTop=win.scrollHeight;
+}
+
+/* ============ ADMIN ============ */
+function openAdminGate(){go('admin');}
+function handleAdminGate(){  const pass=document.getElementById('adminPassInput').value;
+  if(pass==='94788'){
+    state.adminOn=true;
+    document.getElementById('adminGateWrap').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    toast('Welcome, administrator.');
+    save();renderAll();
+  }else{
+    toast('Incorrect administrator password.');
+  }
+}
+function adminLogout(){
+  state.adminOn=false;save();
+  document.getElementById('adminGateWrap').style.display='block';
+  document.getElementById('adminPanel').style.display='none';
+  document.getElementById('adminPassInput').value='';
+  renderAll();
+}
+function approveMember(id){
+  const m=state.members.find(x=>x.id===id);m.approved=true;save();notify('✅ Member approved: '+m.name);toast(m.name+' approved.');renderAll();
+}
+function rejectMember(id){
+  state.members=state.members.filter(x=>x.id!==id);save();toast('Registration rejected.');renderAll();
+}
+function approveDeposit(id){
+  const d=state.deposits.find(x=>x.id===id);d.status='Approved';save();notify('💰 Deposit approved: '+d.name+' — '+d.amount+' LD');toast('Deposit approved.');renderAll();
+}
+function rejectDeposit(id){
+  const d=state.deposits.find(x=>x.id===id);d.status='Rejected';save();toast('Deposit rejected.');renderAll();
+}
+function renderAdmin(){
+  document.getElementById('adminGateWrap').style.display = state.adminOn ? 'none' : 'block';
+  document.getElementById('adminPanel').style.display = state.adminOn ? 'block' : 'none';
+  if(!state.adminOn)return;
+  const pendingM=state.members.filter(m=>!m.approved);
+  const pendingD=state.deposits.filter(d=>d.status==='Pending');
+  document.getElementById('adminStats').innerHTML=`
+    <div class="stat"><div class="num">${state.members.filter(m=>m.approved).length}</div><div class="label">Approved Members</div></div>
+    <div class="stat"><div class="num">${pendingM.length}</div><div class="label">Pending Members</div></div>
+    <div class="stat"><div class="num">${pendingD.length}</div><div class="label">Pending Deposits</div></div>
+    <div class="stat"><div class="num">${state.deposits.filter(d=>d.status==='Approved').reduce((s,d)=>s+d.amount,0)}</div><div class="label">Total Income (LD)</div></div>
+  `;
+  document.getElementById('adminPendingMembers').innerHTML = pendingM.length ? pendingM.map(m=>`
+    <div class="member-row"><span>${m.name}<br><small class="small-muted">${m.gender} · ${m.county}</small></span>
+    <span class="kicker-actions"><button class="btn forest sm" onclick="approveMember('${m.id}')">Approve</button><button class="btn ghost sm" onclick="rejectMember('${m.id}')">Reject</button></span></div>
+  `).join('') : '<p class="small-muted">No pending registrations.</p>';
+  document.getElementById('adminPendingDeposits').innerHTML = pendingD.length ? pendingD.map(d=>`
+    <div class="member-row"><span>${d.name}<br><small class="small-muted mono">${d.amount} LD · ${d.txn}</small></span>
+    <span class="kicker-actions">
+      ${d.proof?`<button class="btn ghost sm" onclick="previewDepositProof('${d.id}')">View Proof</button>`:''}
+      <button class="btn ghost sm" onclick="openGenericEdit('deposit','${d.id}')">Edit</button>
+      <button class="btn forest sm" onclick="approveDeposit('${d.id}')">Approve</button><button class="btn ghost sm" onclick="rejectDeposit('${d.id}')">Reject</button>
+    </span></div>
+  `).join('') : '<p class="small-muted">No pending deposits.</p>';
+  document.getElementById('adminAllMembers').innerHTML = state.members.map(m=>`
+    <div class="member-row"><span>${m.name} <span class="badge ${m.approved?'approved':'pending'}">${m.approved?'Approved':'Pending'}</span><br><small class="small-muted">${m.gender} · ${m.county}</small></span>
+    <span class="kicker-actions"><button class="btn ghost sm" onclick="openEditMember('${m.id}')">Edit</button><button class="btn ghost sm" onclick="deleteMember('${m.id}')">Delete</button></span></div>
+  `).join('');
+  document.getElementById('adminAllDeposits').innerHTML = state.deposits.length ? state.deposits.map(d=>`
+    <div class="member-row"><span>${d.name} <span class="badge ${d.status.toLowerCase()}">${d.status}</span><br><small class="small-muted mono">${d.amount} LD · ${d.txn} · ${d.date}</small></span>
+    <span class="kicker-actions">
+      ${d.proof?`<button class="btn ghost sm" onclick="previewDepositProof('${d.id}')">View Proof</button>`:''}
+      <button class="btn ghost sm" onclick="openGenericEdit('deposit','${d.id}')">Edit</button>
+      <button class="btn ghost sm" onclick="deleteGeneric('deposit','${d.id}')">Delete</button>
+    </span></div>
+  `).join('') : '<p class="small-muted">No deposits yet.</p>';
+}
+function openEditMember(id){
+  const m=state.members.find(x=>x.id===id);if(!m)return;
+  document.getElementById('editMemberId').value=m.id;
+  document.getElementById('editMemberName').value=m.name;
+  document.getElementById('editMemberGender').value=m.gender;
+  document.getElementById('editMemberCounty').value=m.county;
+  document.getElementById('editMemberPhone').value=m.phone||'';
+  document.getElementById('editMemberOverlay').classList.add('active');
+}
+function closeEditMember(){document.getElementById('editMemberOverlay').classList.remove('active');}
+function saveMemberEdit(){
+  const id=document.getElementById('editMemberId').value;
+  const m=state.members.find(x=>x.id===id);if(!m)return;
+  if(!requireFields([['editMemberName','Full Name'],['editMemberCounty','County']]))return;
+  m.name=document.getElementById('editMemberName').value.trim();
+  m.gender=document.getElementById('editMemberGender').value;
+  m.county=document.getElementById('editMemberCounty').value.trim();
+  m.phone=document.getElementById('editMemberPhone').value.trim();
+  save();closeEditMember();toast('Member updated.');renderAll();
+}
+function deleteMember(id){
+  const m=state.members.find(x=>x.id===id);if(!m)return;
+  if(!confirm('Remove '+m.name+' from the family directory? This cannot be undone.'))return;
+  state.members=state.members.filter(x=>x.id!==id);save();toast(m.name+' removed.');renderAll();
+}
+
+/* ============ GENERIC EDIT (meetings, expenses, announcements, birthdays, documents, deposits) ============ */
+const GENERIC_CONFIGS={
+  meeting:{title:'Edit Meeting',collection:'meetings',fields:[
+    {id:'name',label:'Meeting Name',type:'text'},
+    {id:'date',label:'Date',type:'date'},
+    {id:'time',label:'Time',type:'time'},
+    {id:'venue',label:'Venue',type:'text'},
+    {id:'desc',label:'Description',type:'textarea'}
+  ]},
+  expense:{title:'Edit Expense',collection:'expenses',fields:[
+    {id:'title',label:'Title',type:'text'},
+    {id:'amount',label:'Amount',type:'number'},
+    {id:'date',label:'Date',type:'date'},
+    {id:'desc',label:'Description',type:'textarea'}
+  ]},
+  announcement:{title:'Edit Announcement',collection:'announcements',fields:[
+    {id:'title',label:'Title',type:'text'},
+    {id:'msg',label:'Message',type:'textarea'}
+  ]},
+  birthday:{title:'Edit Birthday',collection:'birthdays',fields:[
+    {id:'name',label:'Name',type:'text'},
+    {id:'dob',label:'Date of Birth',type:'date'},
+    {id:'county',label:'County',type:'text'}
+  ]},
+  document:{title:'Edit Document',collection:'documents',fields:[
+    {id:'name',label:'File Name',type:'text'},
+    {id:'folder',label:'Folder',type:'select',options:['Family Constitution','Meeting Minutes','Financial Reports','Certificates','Family History','Letters']}
+  ]},
+  deposit:{title:'Edit Deposit',collection:'deposits',fields:[
+    {id:'name',label:'Name',type:'text'},
+    {id:'amount',label:'Amount',type:'number'},
+    {id:'method',label:'Payment Method',type:'select',options:['Orange Money','MTN Mobile Money','Bank Transfer']},
+    {id:'phone',label:'Mobile Number Used',type:'text'},
+    {id:'txn',label:'Transaction ID',type:'text'}
+  ]}
+};
+function requireAdmin(){
+  if(!state.adminOn){toast('Only the administrator can do that.');return false;}
+  return true;
+}
+function openGenericEdit(type,id){
+  if(!requireAdmin())return;
+  const cfg=GENERIC_CONFIGS[type];
+  const item=state[cfg.collection].find(x=>x.id===id);
+  if(!item)return;
+  document.getElementById('genericEditType').value=type;
+  document.getElementById('genericEditId').value=id;
+  document.getElementById('genericEditTitle').textContent=cfg.title;
+  const wrap=document.getElementById('genericEditFields');
+  wrap.innerHTML=cfg.fields.map(f=>{
+    const val=(item[f.id]!==undefined&&item[f.id]!==null)?item[f.id]:'';
+    const fid='ge_'+f.id;
+    if(f.type==='textarea')return `<label>${f.label}</label><textarea id="${fid}" rows="3">${val}</textarea>`;
+    if(f.type==='select')return `<label>${f.label}</label><select id="${fid}">${f.options.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
+    return `<label>${f.label}</label><input id="${fid}" type="${f.type}" value="${String(val).replace(/"/g,'&quot;')}">`;
+  }).join('');
+  document.getElementById('genericEditOverlay').classList.add('active');
+}
+function closeGenericEdit(){document.getElementById('genericEditOverlay').classList.remove('active');}
+function saveGenericEdit(){
+  const type=document.getElementById('genericEditType').value;
+  const id=document.getElementById('genericEditId').value;
+  const cfg=GENERIC_CONFIGS[type];
+  const item=state[cfg.collection].find(x=>x.id===id);
+  if(!item)return;
+  const need=cfg.fields.filter(f=>f.type!=='textarea'&&f.type!=='select').map(f=>['ge_'+f.id,f.label]);
+  if(!requireFields(need))return;
+  cfg.fields.forEach(f=>{
+    const el=document.getElementById('ge_'+f.id);
+    item[f.id]=f.type==='number'?Number(el.value):el.value.trim?el.value.trim():el.value;
+  });
+  save();closeGenericEdit();toast('Updated.');renderAll();
+}
+function deleteGeneric(type,id){
+  if(!requireAdmin())return;
+  const cfg=GENERIC_CONFIGS[type];
+  if(!confirm('Delete this '+type+'? This cannot be undone.'))return;
+  state[cfg.collection]=state[cfg.collection].filter(x=>x.id!==id);
+  save();toast('Deleted.');renderAll();
+}
+
+/* ============ PREVIEW (photos, documents, deposit screenshots) ============ */
+function openPreview(title,dataUrl,mime){
+  document.getElementById('previewTitle').textContent=title;
+  const body=document.getElementById('previewBody');
+  const dl=document.getElementById('previewDownload');
+  if(!dataUrl){
+    body.innerHTML='<p class="small-muted">No preview available for this item.</p>';
+    dl.style.display='none';
+  }else if((mime||'').startsWith('image/')){
+    body.innerHTML='';const img=document.createElement('img');img.src=dataUrl;body.appendChild(img);
+    dl.href=dataUrl;dl.download=title;dl.style.display='inline-flex';
+  }else if(mime==='application/pdf'){
+    body.innerHTML=`<iframe src="${dataUrl}"></iframe>`;
+    dl.href=dataUrl;dl.download=title;dl.style.display='inline-flex';
+  }else{
+    body.innerHTML='<p class="small-muted">This file type can\'t be previewed inline — use Download instead.</p>';
+    dl.href=dataUrl;dl.download=title;dl.style.display='inline-flex';
+  }
+  document.getElementById('previewOverlay').classList.add('active');
+}
+function closePreview(){document.getElementById('previewOverlay').classList.remove('active');}
+function previewGalleryPhoto(id){
+  const g=state.gallery.find(x=>x.id===id);if(!g)return;
+  openPreview(g.caption||'Photo',g.src,'image/*');
+}
+function previewDocument(id){
+  const d=state.documents.find(x=>x.id===id);if(!d)return;
+  openPreview(d.name,d.data,d.mime);
+}
+function previewDepositProof(id){
+  const d=state.deposits.find(x=>x.id===id);if(!d)return;
+  openPreview('Payment screenshot — '+d.name,d.proof,d.proofMime);
+}
+function editGalleryCaption(id){
+  if(!requireAdmin())return;
+  const g=state.gallery.find(x=>x.id===id);if(!g)return;
+  const val=prompt('Caption for this photo:',g.caption||'');
+  if(val===null)return;
+  g.caption=val.trim();save();toast('Caption updated.');renderAll();
+}
+function deleteGalleryPhoto(id){
+  if(!requireAdmin())return;
+  if(!confirm('Delete this photo?'))return;
+  state.gallery=state.gallery.filter(x=>x.id!==id);save();toast('Photo deleted.');renderAll();
+}
+
+/* ============ HOME + DASHBOARD ============ */
+const HOME_CARDS=[
+  ['dashboard','📊','Family Dashboard','Snapshot of members, meetings and news.'],
+  ['directory','📇','Family Directory','Browse every registered member.'],
+  ['tree','🌳','Family Tree','See how everyone connects to Oldma Stewart.'],
+  ['meetings','🗓️','Meetings','Upcoming family gatherings.'],
+  ['deposit','💳','Deposit Center','Contribute and confirm by mobile money.'],
+  ['reports','📈','Financial Reports','Monthly and yearly transparency.'],
+  ['gallery','🖼️','Photo Gallery','Family memories, old and new.'],
+  ['chat','💬','Live Chat','Talk with family right now.'],
+  ['download','📲','Get the App','Install, scan, or download a copy.'],
+];
+function renderHome(){
+  document.getElementById('homeCards').innerHTML=HOME_CARDS.map(([id,icon,title,desc])=>`
+    <div class="card" style="cursor:pointer;" onclick="go('${id}')"><div style="font-size:1.5rem;">${icon}</div><h3>${title}</h3><p class="small-muted">${desc}</p></div>
+  `).join('');
+}
+function renderDashboard(){
+  const approved=state.members.filter(m=>m.approved);
+  document.getElementById('dashStats').innerHTML=`
+    <div class="stat"><div class="num">${approved.length}</div><div class="label">Family Members</div></div>
+    <div class="stat"><div class="num">${state.meetings.length}</div><div class="label">Meetings Scheduled</div></div>
+    <div class="stat"><div class="num">${state.deposits.filter(d=>d.status==='Approved').length}</div><div class="label">Approved Deposits</div></div>
+    <div class="stat"><div class="num">${state.announcements.length}</div><div class="label">Announcements</div></div>
+  `;
+}
+
+/* ============ SHARE ============ */
+function sharePortal(){
+  const url=window.location.href.split('#')[0];
+  if(navigator.share){navigator.share({title:'The Stewart Family e-Portal',url});return;}
+  navigator.clipboard?.writeText(url).then(()=>toast('Portal link copied.')).catch(()=>toast(url));
+}
+function openQr(){
+  const box=document.getElementById('qrModal');
+  box.innerHTML='';
+  const url=window.location.href.split('#')[0];
+  if(window.QRCode){
+    new QRCode(box,{text:url,width:200,height:200,colorDark:'#1B2A4A',colorLight:'#ffffff'});
+  }else{
+    box.innerHTML='<p class="small-muted">QR code library unavailable offline — use "Copy Portal Link" instead.</p>';
+  }
+  document.getElementById('qrOverlay').classList.add('active');
+}
+function closeQr(){document.getElementById('qrOverlay').classList.remove('active');}
+function downloadAppFile(){
+  try{
+    const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+    const blob=new Blob([html],{type:'text/html'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='stewart-family-eportal.html';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    toast('Portal file downloading...');
+  }catch(e){
+    toast('Could not download automatically — use your browser\'s Save Page option instead.');
+  }
+}
+
+/* ============ THEME ============ */
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  if(isDark){html.removeAttribute('data-theme');localStorage.setItem('sfportal_theme','light');}
+  else{html.setAttribute('data-theme','dark');localStorage.setItem('sfportal_theme','dark');}
+}
+
+/* ============ INSTALL AS APP ============ */
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();deferredInstallPrompt=e;
+});
+function installApp(){
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt=null;
+    return;
+  }
+  document.getElementById('installOverlay').classList.add('active');
+}
+function closeInstall(){document.getElementById('installOverlay').classList.remove('active');}
+
+/* ============ NOTIFICATIONS ============ */
+function openNotifs(){
+  const list=document.getElementById('notifList');
+  list.innerHTML = state.notifications.length ? state.notifications.map(n=>`
+    <div class="notif-item">${n.msg}<div class="t">${n.t}</div></div>
+  `).join('') : '<p class="small-muted">No notifications yet.</p>';
+  state.notifications.forEach(n=>n.read=true);save();renderNotifBadge();
+  document.getElementById('notifOverlay').classList.add('active');
+}
+function closeNotifs(){document.getElementById('notifOverlay').classList.remove('active');}
+function clearNotifs(){
+  state.notifications=[];save();renderNotifBadge();
+  document.getElementById('notifList').innerHTML='<p class="small-muted">No notifications yet.</p>';
+}
+function renderNotifBadge(){
+  const unread=state.notifications.filter(n=>!n.read).length;
+  const badge=document.getElementById('notifBadge');
+  badge.style.display = unread ? 'flex' : 'none';
+  badge.textContent = unread>9 ? '9+' : unread;
+}
+function checkBirthdayReminders(){
+  const today=new Date();
+  state.birthdays.forEach(b=>{
+    const d=new Date(b.dob);
+    const isToday = d.getMonth()===today.getMonth() && d.getDate()===today.getDate();
+    const key='bday_notified_'+b.id+'_'+today.getFullYear();
+    if(isToday && !localStorage.getItem(key)){
+      notify('🎂 Birthday reminder: '+b.name+' today!');
+      localStorage.setItem(key,'1');
+    }
+  });
+}
+
+/* ============ RENDER ALL ============ */
+function renderAll(){
+  fillParentSelect();
+  renderHome();renderDashboard();renderDirectory();renderTree();renderContact();renderLocations();
+  renderMeetings();renderDeposits();renderExpenses();renderReports();renderGallery();renderBirthdays();
+  renderAnnouncements();renderDocuments();renderChat();renderAdmin();renderNotifBadge();
+}
+if(document.getElementById('themeBtn')&&localStorage.getItem('sfportal_theme')==='dark'){
+  document.documentElement.setAttribute('data-theme','dark');
+}
+checkBirthdayReminders();
+if(state.adminOn){document.getElementById('adminGateWrap').style.display='none';document.getElementById('adminPanel').style.display='block';}
+if(state.currentUser){
+  const u=state.members.find(m=>m.id===state.currentUser);
+  if(u)document.getElementById('loginBtnTop').textContent='Hi, '+u.name.split(' ')[0];
+}
+document.getElementById('expDate').value=new Date().toISOString().slice(0,10);
+['adminPassInput','loginEmail','loginPassword','suPassword','chatInput'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.addEventListener('keydown',ev=>{
+    if(ev.key!=='Enter')return;
+    ev.preventDefault();
+    if(id==='adminPassInput')handleAdminGate();
+    else if(id==='loginEmail'||id==='loginPassword')handleLogin();
+    else if(id==='suPassword')handleSignup();
+    else if(id==='chatInput')handleChat();
+  });
+});
+renderAll();
+</script>
+</body>
+</html>
